@@ -18,6 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.statistical-horoscope.com"),
   title: "統計的星座占い｜今日の星座ランキング",
   description: "星座ごとの統計データをもとに、今日の運勢ランキングを楽しめる星座占いサイトです。",
 };

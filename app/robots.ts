@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = "https://horoscope-app-sepia.vercel.app";
+  const baseUrl = "https://www.statistical-horoscope.com";
 
   return {
     rules: {
