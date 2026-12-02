@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     siteName: "統計的星座占い",
     images: [
       {
-        url: "/ogp.png",
+        url: "/images/ogp.png",
         width: 1200,
         height: 630,
         alt: "統計的星座占い",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     title: "統計的星座占い｜今日の星座ランキング",
     description:
       "今日のあなたの星座は何位？12星座の運勢ランキングをチェック！",
-    images: ["/ogp.png"],
+    images: ["/images/ogp.png"],
   },
 };
 
