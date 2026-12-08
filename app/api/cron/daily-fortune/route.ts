@@ -31,7 +31,15 @@ function getJapanTodayRange() {
 
   const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
 
-  return { start, end };
+  // 日本時間の1カ月前の午前0時をUTCのDateに変換
+  // 前月に同じ日が無い場合（例: 3/31 → 2/31）は前月末日に丸める
+  const lastDayOfPrevMonth = new Date(Date.UTC(year, month - 1, 0)).getUTCDate();
+  const oneMonthAgo = new Date(
+    Date.UTC(year, month - 2, Math.min(day, lastDayOfPrevMonth)) -
+      9 * 60 * 60 * 1000
+  );
+
+  return { start, end, oneMonthAgo };
 }
 
 export async function GET(request: Request) {
@@ -47,7 +55,7 @@ export async function GET(request: Request) {
 
   console.info("ダミーデータ作成");
   try {
-    const { start, end } = getJapanTodayRange();
+    const { start, end, oneMonthAgo } = getJapanTodayRange();
 
     // ダミーユーザーを取得
     const dummyUsers = await prisma.user.findMany({
@@ -95,14 +103,28 @@ export async function GET(request: Request) {
       createdCount++;
     }
 
+    // 当日分のダミーデータ作成後、1カ月以上前のダミーユーザーのランキングを削除
+    console.info("古いダミーデータ削除");
+    const { count: deletedCount } = await prisma.ranking.deleteMany({
+      where: {
+        createdAt: {
+          lt: oneMonthAgo,
+        },
+        user: {
+          isDummy: true,
+        },
+      },
+    });
+
     return NextResponse.json({
       success: true,
       createdCount,
       skippedCount,
+      deletedCount,
       totalDummyUsers: dummyUsers.length,
     });
   } catch (error) {
-    console.error("Daily dummy fortune creation failed:");
+    console.error("Daily dummy fortune job failed:", error);
 
     return NextResponse.json(
       { success: false, message: "Internal server error" },
