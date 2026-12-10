@@ -21,3 +21,21 @@
     letter-spacing: 0.08em;
     text-decoration: none;
 }
+
+.navLink {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    padding: 0.25rem 0.5rem;
+    border-bottom: 2px solid transparent;
+}
+
+.navLink:hover {
+    color: #ffffff;
+}
+
+.navLinkActive {
+    color: #ffffff;
+    border-bottom-color: #ffd86b;
+}

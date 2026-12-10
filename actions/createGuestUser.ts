@@ -5,6 +5,22 @@ import { Prisma } from "@prisma/client";
 import { cookies } from "next/headers";
 import { ERROR_MESSAGES } from "@/lib/message";
 
+// ゲストトークンの有効期限（1年）
+const GUEST_TOKEN_MAX_AGE = 60 * 60 * 24 * 365;
+
+function setGuestTokenCookie(
+    cookieStore: Awaited<ReturnType<typeof cookies>>,
+    guestToken: string
+) {
+    cookieStore.set("guestToken", guestToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: GUEST_TOKEN_MAX_AGE,
+        path: "/",
+    });
+}
+
 export async function createGuestUser(zodiacSign: string = "") {
     console.info("ゲストユーザーを作成");
     try {
@@ -21,6 +37,9 @@ export async function createGuestUser(zodiacSign: string = "") {
                 throw new Error(ERROR_MESSAGES.DATA_NOT_FOUND);
             }
 
+            // 利用のたびに有効期限を延長する
+            setGuestTokenCookie(cookieStore, guestToken);
+
             return guestUser.id;
         } else {
             guestToken = crypto.randomUUID();
@@ -32,11 +51,7 @@ export async function createGuestUser(zodiacSign: string = "") {
                 },
             });
 
-            cookieStore.set("guestToken", guestToken, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "lax",
-            });
+            setGuestTokenCookie(cookieStore, guestToken);
 
             return guestUser.id;
         }

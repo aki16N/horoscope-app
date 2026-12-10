@@ -5,15 +5,14 @@ import { AverageRanking } from '@/types/ranking';
 import Card from "react-bootstrap/Card";
 import Table from "react-bootstrap/Table";
 import Badge from "react-bootstrap/Badge";
+import Link from "next/link";
+import { createCommonRanking } from "@/lib/ranking";
+import { translateZodiacSign } from "@/lib/zodiac";
 
 type Props = {
     myRank: number
     zodiacSign: string | null
     averageRankings: AverageRanking[]
-}
-
-type RankedAverageRanking = AverageRanking & {
-    rank: number;
 }
 
 export default function HoroscopeResult({ myRank, zodiacSign, averageRankings }: Props) {
@@ -281,74 +280,13 @@ export default function HoroscopeResult({ myRank, zodiacSign, averageRankings }:
                         </tbody>
                     </Table>
                 </section>
+
+                <div className="text-center mt-4">
+                    <Link href="/history" className="btn btn-outline-light">
+                        📈 これまでの順位と星座の推移を見る
+                    </Link>
+                </div>
             </section>
         </section>
     );
-}
-
-function createCommonRanking(averageRankings: AverageRanking[]): RankedAverageRanking[] {
-    const sortedRankings = [...averageRankings].sort(
-        (a, b) => a.averageScore - b.averageScore
-    );
-
-    const commonRanking: RankedAverageRanking[] = [];
-    let currentRank = 1;
-
-    for (let i = 0; i < sortedRankings.length; i++) {
-        if (i > 0 && sortedRankings[i].averageScore !== sortedRankings[i - 1].averageScore) {
-            currentRank = i + 1;
-        }
-
-        commonRanking.push({
-            ...sortedRankings[i],
-            rank: currentRank,
-        });
-    }
-
-    return commonRanking;
-}
-
-function translateZodiacSign(zodiacSign: string | null): string {
-    switch (zodiacSign) {
-        case "aries":
-            zodiacSign = "おひつじ座";
-            break;
-        case "taurus":
-            zodiacSign = "おうし座";
-            break;
-        case "gemini":
-            zodiacSign = "ふたご座";
-            break;
-        case "cancer":
-            zodiacSign = "かに座";
-            break;
-        case "leo":
-            zodiacSign = "しし座";
-            break;
-        case "virgo":
-            zodiacSign = "おとめ座";
-            break;
-        case "libra":
-            zodiacSign = "てんびん座";
-            break;
-        case "scorpius":
-            zodiacSign = "さそり座";
-            break;
-        case "sagittarius":
-            zodiacSign = "いて座";
-            break;
-        case "capricornus":
-            zodiacSign = "やぎ座";
-            break;
-        case "aquarius":
-            zodiacSign = "みずがめ座";
-            break;
-        case "pisces":
-            zodiacSign = "うお座";
-            break;
-        default:
-            zodiacSign = ""
-            break;
-    }
-    return zodiacSign;
 }

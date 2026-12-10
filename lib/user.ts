@@ -69,3 +69,29 @@ export async function findUserId(): Promise<{ userId: string, zodiacSign: string
     throw new Error(ERROR_MESSAGES.UNEXPECTED_ERROR);
   }
 }
+
+// セッションまたはゲストCookieから現在のユーザーを取得する（見つからなければnull）
+export async function findCurrentUser(): Promise<{ userId: string, zodiacSign: string | null } | null> {
+  const session = await getServerSession(authOptions);
+  if (session) {
+    const user = await prisma.user.findUnique({
+      where: {
+        id: session.user.id,
+      }
+    });
+    return user ? { userId: user.id, zodiacSign: user.zodiacSign } : null;
+  }
+
+  const cookieStore = await cookies();
+  const guestToken = cookieStore.get("guestToken")?.value;
+  if (!guestToken) {
+    return null;
+  }
+
+  const guestUser = await prisma.user.findUnique({
+    where: {
+      guestToken,
+    }
+  });
+  return guestUser ? { userId: guestUser.id, zodiacSign: guestUser.zodiacSign } : null;
+}

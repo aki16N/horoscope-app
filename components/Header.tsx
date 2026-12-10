@@ -13,6 +13,12 @@ function Header() {
     <Navbar expand="lg" className={`${styles.header} bg-body-tertiary`}>
       <Container>
         <Navbar.Brand as={Link} href="/" className={styles.brand}>統計的星座占い</Navbar.Brand>
+        <Link
+          href="/history"
+          className={`${styles.navLink} ${pathname === "/history" ? styles.navLinkActive : ""}`}
+        >
+          履歴
+        </Link>
       </Container>
     </Navbar>
   );
