@@ -1,9 +1,16 @@
 "use client";
 
+import { useEffect } from "react";
+
 export default function Error({ error, reset}: {
   error: Error;
   reset: () => void;
 }) {
+  // 原因調査のためにエラー内容をコンソールに出力する
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
     <div>
       <h2>エラーが発生しました。</h2>

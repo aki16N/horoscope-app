@@ -7,7 +7,7 @@ import { cookies } from "next/headers";
 export async function findGuestUser(): Promise<string | null> {
     try{
         const cookieStore = await cookies();
-        let guestToken = cookieStore.get("guestToken")?.value;
+        const guestToken = cookieStore.get("guestToken")?.value;
         if (guestToken) {
             const guestUser = await prisma.user.findUnique({
                 where: {

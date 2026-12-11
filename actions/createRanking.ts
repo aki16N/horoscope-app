@@ -33,6 +33,17 @@ export async function createRanking(zodiacSign: string): Promise<CreateRankingRe
             userId = await createGuestUser(zodiacSign);
         }
 
+        // 前回と違う星座で占った場合は、ユーザーの星座を更新する
+        await prisma.user.updateMany({
+            where: {
+                id: userId,
+                NOT: { zodiacSign },
+            },
+            data: {
+                zodiacSign,
+            },
+        });
+
         console.info("ランキングデータ作成開始");
         // 乱数生成（1〜12）
         const randomScore = Math.floor(Math.random() * 12) + 1;

@@ -11,6 +11,9 @@ type Props = {
 }
 
 export default function Login({ providers, callbackUrl }: Props) {
+    // フックは条件分岐より前で、毎回同じ順番で呼ぶ
+    const { data: session, status } = useSession();
+
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -19,8 +22,6 @@ export default function Login({ providers, callbackUrl }: Props) {
     };
 
     if (!providers) return <div>Loading...</div>
-
-    const { data: session, status } = useSession();
 
     if (status == "loading") {
         if (!providers) return <div>Loading...</div>

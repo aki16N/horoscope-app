@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import styles from "./StarField.module.css";
 
 type Star = {
@@ -9,11 +9,13 @@ type Star = {
     top: number;
 };
 
-export default function StarField() {
-    const [stars, setStars] = useState<Star[]>([]);
+// 星の配置はランダムなので、サーバーとブラウザで表示がずれないようにブラウザ側でだけ作る
+let cachedStars: Star[] | null = null;
+const noStars: Star[] = [];
 
-    useEffect(() => {
-        const randomStars = Array.from(
+function getStars(): Star[] {
+    if (!cachedStars) {
+        cachedStars = Array.from(
             { length: 80 },
             (_, i) => ({
                 id: i,
@@ -21,9 +23,18 @@ export default function StarField() {
                 top: Math.random() * 100,
             })
         );
+    }
+    return cachedStars;
+}
 
-        setStars(randomStars);
-    }, []);
+// 外部の変化を購読する必要はないので何もしない
+function subscribe() {
+    return () => {};
+}
+
+export default function StarField() {
+    // サーバー描画時は星なし、ブラウザでの表示後にランダムな星を表示する
+    const stars = useSyncExternalStore(subscribe, getStars, () => noStars);
 
     return (
         <div className={styles.field}>
