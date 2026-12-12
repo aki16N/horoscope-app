@@ -7,7 +7,7 @@ import Table from "react-bootstrap/Table";
 import Badge from "react-bootstrap/Badge";
 import styles from "./HistoryView.module.css";
 import RankTrendChart, { RankSeries } from "./RankTrendChart";
-import { RankedAverageRanking } from "@/lib/ranking";
+import { HISTORY_PERIODS, HistoryPeriod, RankedAverageRanking } from "@/lib/ranking";
 import { ZODIAC_SIGN_KEYS, translateZodiacSign } from "@/lib/zodiac";
 import { MonthlyStats } from "@/types/ranking";
 
@@ -21,9 +21,32 @@ type Props = {
     dateKeys: string[];
     myScores: (number | null)[];
     zodiacDailyRanks: Record<string, (number | null)[]>;
-    weeklyRanking: RankedAverageRanking[];
+    rankingsByPeriod: Record<HistoryPeriod, RankedAverageRanking[]>;
     monthlyStats: MonthlyStats;
 };
+
+// 集計期間の切り替えボタン
+function PeriodToggle({ value, onChange, label }: {
+    value: HistoryPeriod;
+    onChange: (period: HistoryPeriod) => void;
+    label: string;
+}) {
+    return (
+        <div className="btn-group btn-group-sm" role="group" aria-label={label}>
+            {HISTORY_PERIODS.map((period) => (
+                <button
+                    key={period}
+                    type="button"
+                    className={`btn ${period === value ? "btn-light" : "btn-outline-light"}`}
+                    aria-pressed={period === value}
+                    onClick={() => onChange(period)}
+                >
+                    {period}日
+                </button>
+            ))}
+        </div>
+    );
+}
 
 function formatDate(dateKey: string) {
     const [, month, day] = dateKey.split("-").map(Number);
@@ -36,22 +59,30 @@ export default function HistoryView({
     dateKeys,
     myScores,
     zodiacDailyRanks,
-    weeklyRanking,
+    rankingsByPeriod,
     monthlyStats,
 }: Props) {
+    const [chartPeriod, setChartPeriod] = useState<HistoryPeriod>(30);
+    const [rankingPeriod, setRankingPeriod] = useState<HistoryPeriod>(7);
     const [selectedSign, setSelectedSign] = useState(
-        zodiacSign ?? weeklyRanking[0]?.zodiacSign ?? ZODIAC_SIGN_KEYS[0]
+        zodiacSign ?? rankingsByPeriod[7][0]?.zodiacSign ?? ZODIAC_SIGN_KEYS[0]
     );
 
-    const hasMyHistory = myScores.some((score) => score !== null);
+    // 選んだ期間の分だけ表示する（配列の末尾が今日）
+    const chartDateKeys = dateKeys.slice(-chartPeriod);
+    const chartMyScores = myScores.slice(-chartPeriod);
+    const chartZodiacRanks = (zodiacDailyRanks[selectedSign] ?? []).slice(-chartPeriod);
+
+    const hasMyHistory = chartMyScores.some((score) => score !== null);
     const selectedSignName = translateZodiacSign(selectedSign);
 
     const series: RankSeries[] = [
-        ...(hasMyHistory ? [{ name: "あなた", color: MY_COLOR, values: myScores }] : []),
-        { name: selectedSignName, color: ZODIAC_COLOR, values: zodiacDailyRanks[selectedSign] ?? [] },
+        ...(hasMyHistory ? [{ name: "あなた", color: MY_COLOR, values: chartMyScores }] : []),
+        { name: selectedSignName, color: ZODIAC_COLOR, values: chartZodiacRanks },
     ];
 
-    const myWeekly = weeklyRanking.find((ranking) => ranking.zodiacSign === zodiacSign);
+    const periodRanking = rankingsByPeriod[rankingPeriod];
+    const myPeriodRanking = periodRanking.find((item) => item.zodiacSign === zodiacSign);
 
     return (
         <section className={styles.main}>
@@ -97,8 +128,10 @@ export default function HistoryView({
             {/* 過去30日の推移 */}
             <section className={styles.section}>
                 <div className={styles.chartHeader}>
-                    <h5 className={styles.sectionTitle}>過去30日の順位</h5>
-                    <Form.Select
+                    <h5 className={styles.sectionTitle}>過去{chartPeriod}日の順位</h5>
+                    <div className={styles.controls}>
+                        <PeriodToggle value={chartPeriod} onChange={setChartPeriod} label="グラフの表示期間" />
+                        <Form.Select
                         size="sm"
                         className={styles.signSelect}
                         value={selectedSign}
@@ -111,7 +144,8 @@ export default function HistoryView({
                                 {key === zodiacSign ? "（あなた）" : ""}
                             </option>
                         ))}
-                    </Form.Select>
+                        </Form.Select>
+                    </div>
                 </div>
                 <p className={styles.note}>
                     {hasMyHistory ? "あなたの順位と、" : ""}
@@ -119,7 +153,7 @@ export default function HistoryView({
                 </p>
 
                 <div className={styles.chartPanel}>
-                    <RankTrendChart dateKeys={dateKeys} series={series} />
+                    <RankTrendChart dateKeys={chartDateKeys} series={series} />
                 </div>
 
                 {/* 表形式でも確認できるようにする */}
@@ -135,8 +169,8 @@ export default function HistoryView({
                             </tr>
                         </thead>
                         <tbody>
-                            {[...dateKeys].reverse().map((dateKey) => {
-                                const index = dateKeys.indexOf(dateKey);
+                            {[...chartDateKeys].reverse().map((dateKey) => {
+                                const index = chartDateKeys.indexOf(dateKey);
                                 return (
                                     <tr key={dateKey}>
                                         <td>{formatDate(dateKey)}</td>
@@ -155,15 +189,18 @@ export default function HistoryView({
 
             {/* 直近7日の星座ランキング */}
             <section className={styles.section}>
-                <h5 className={styles.sectionTitle}>🌟 直近7日間の星座ランキング</h5>
-                {myWeekly && (
+                <div className={styles.chartHeader}>
+                    <h5 className={styles.sectionTitle}>🌟 直近{rankingPeriod}日間の星座ランキング</h5>
+                    <PeriodToggle value={rankingPeriod} onChange={setRankingPeriod} label="ランキングの集計期間" />
+                </div>
+                {myPeriodRanking && (
                     <p className={styles.note}>
-                        この1週間の{translateZodiacSign(zodiacSign)}は、12星座中
-                        <strong className={styles.highlight}> {myWeekly.rank}位 </strong>
+                        直近{rankingPeriod}日間の{translateZodiacSign(zodiacSign)}は、12星座中
+                        <strong className={styles.highlight}> {myPeriodRanking.rank}位 </strong>
                         です。
                     </p>
                 )}
-                {weeklyRanking.length > 0 ? (
+                {periodRanking.length > 0 ? (
                     <Table hover responsive className={styles.rankingTable}>
                         <thead>
                             <tr>
@@ -174,7 +211,7 @@ export default function HistoryView({
                             </tr>
                         </thead>
                         <tbody>
-                            {weeklyRanking.map((ranking) => (
+                            {periodRanking.map((ranking) => (
                                 <tr
                                     key={ranking.zodiacSign}
                                     className={ranking.zodiacSign === zodiacSign ? "table-warning" : ""}

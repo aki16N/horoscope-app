@@ -62,8 +62,8 @@ export default function RankTrendChart({ dateKeys, series }: Props) {
     // 1位を上、12位を下に表示する
     const y = (rank: number) => MARGIN.top + ((rank - 1) / 11) * plotHeight;
 
-    // X軸ラベルはおよそ7日おき＋最終日
-    const labelEvery = width < 480 ? 10 : 7;
+    // X軸ラベルは7日表示なら毎日、30日表示ならおよそ7日おき（最終日は必ず表示）
+    const labelEvery = dateKeys.length <= 7 ? 1 : width < 480 ? 10 : 7;
     const xLabelIndexes = dateKeys
         .map((_, i) => i)
         .filter((i) => (dateKeys.length - 1 - i) % labelEvery === 0);
@@ -111,7 +111,7 @@ export default function RankTrendChart({ dateKeys, series }: Props) {
                 height={HEIGHT}
                 className={styles.svg}
                 role="img"
-                aria-label="過去30日の順位の推移（1位が上）"
+                aria-label={`過去${dateKeys.length}日の順位の推移（1位が上）`}
             >
                 {/* グリッドとY軸ラベル */}
                 {Y_TICKS.map((rank) => (

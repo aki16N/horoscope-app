@@ -6,7 +6,7 @@ import HistoryView from "@/components/HistoryView";
 import { prisma } from "@/lib/prisma";
 import { findCurrentUser } from "@/lib/user";
 import { getJapanRecentDays, getJapanStartOfMonth, toJapanDateKey } from "@/lib/date";
-import { createCommonRanking } from "@/lib/ranking";
+import { HISTORY_PERIODS, HistoryPeriod, RankedAverageRanking, createCommonRanking } from "@/lib/ranking";
 import { ZODIAC_SIGN_KEYS } from "@/lib/zodiac";
 import { AverageRanking, DailyZodiacAverage, MonthlyStats } from "@/types/ranking";
 
@@ -15,10 +15,8 @@ export const metadata: Metadata = {
   description: "これまでのあなたの順位と、星座ごとの順位の推移を確認できるページです。",
 };
 
-// 履歴として表示する日数
-const HISTORY_DAYS = 30;
-// 週間ランキングの集計日数
-const WEEKLY_DAYS = 7;
+// 履歴として取得する日数（切り替えられる期間のうち最長）
+const HISTORY_DAYS = Math.max(...HISTORY_PERIODS);
 
 export default async function HistoryPage() {
   const { start, dateKeys } = getJapanRecentDays(HISTORY_DAYS);
@@ -106,24 +104,10 @@ export default async function HistoryPage() {
     }
   });
 
-  // 直近7日の星座別ランキング（件数で重み付けした平均スコア）
-  const weeklyDateKeys = new Set(dateKeys.slice(-WEEKLY_DAYS));
-  const weeklyTotals = new Map<string, { scoreSum: number; count: number }>();
-  for (const row of dailyAverages) {
-    if (!weeklyDateKeys.has(row.date)) {
-      continue;
-    }
-    const total = weeklyTotals.get(row.zodiacSign) ?? { scoreSum: 0, count: 0 };
-    total.scoreSum += row.averageScore * row.count;
-    total.count += row.count;
-    weeklyTotals.set(row.zodiacSign, total);
-  }
-  const weeklyAverages: AverageRanking[] = [...weeklyTotals.entries()].map(([zodiacSign, total]) => ({
-    zodiacSign,
-    averageScore: total.scoreSum / total.count,
-    count: total.count,
-  }));
-  const weeklyRanking = createCommonRanking(weeklyAverages);
+  // 期間ごとの星座別ランキング（件数で重み付けした平均スコア）
+  const rankingsByPeriod = Object.fromEntries(
+    HISTORY_PERIODS.map((days) => [days, createPeriodRanking(dailyAverages, dateKeys.slice(-days))])
+  ) as Record<HistoryPeriod, RankedAverageRanking[]>;
 
   return (
     <main className={styles.page}>
@@ -136,10 +120,32 @@ export default async function HistoryPage() {
           dateKeys={dateKeys}
           myScores={myScores}
           zodiacDailyRanks={zodiacDailyRanks}
-          weeklyRanking={weeklyRanking}
+          rankingsByPeriod={rankingsByPeriod}
           monthlyStats={monthlyStats}
         />
       </div>
     </main>
   );
+}
+
+// 指定した日付の範囲で星座ごとの平均スコアを集計し、順位を付ける
+function createPeriodRanking(dailyAverages: DailyZodiacAverage[], periodDateKeys: string[]): RankedAverageRanking[] {
+  const dateKeySet = new Set(periodDateKeys);
+  const totals = new Map<string, { scoreSum: number; count: number }>();
+  for (const row of dailyAverages) {
+    if (!dateKeySet.has(row.date)) {
+      continue;
+    }
+    const total = totals.get(row.zodiacSign) ?? { scoreSum: 0, count: 0 };
+    total.scoreSum += row.averageScore * row.count;
+    total.count += row.count;
+    totals.set(row.zodiacSign, total);
+  }
+
+  const averages: AverageRanking[] = [...totals.entries()].map(([zodiacSign, total]) => ({
+    zodiacSign,
+    averageScore: total.scoreSum / total.count,
+    count: total.count,
+  }));
+  return createCommonRanking(averages);
 }

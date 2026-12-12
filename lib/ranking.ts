@@ -1,5 +1,9 @@
 import { AverageRanking } from "@/types/ranking";
 
+// 履歴ページで切り替えられる集計期間（日数）
+export const HISTORY_PERIODS = [7, 30] as const;
+export type HistoryPeriod = (typeof HISTORY_PERIODS)[number];
+
 export type RankedAverageRanking = AverageRanking & {
     rank: number;
 };

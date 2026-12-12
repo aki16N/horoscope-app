@@ -71,6 +71,13 @@
   flex-wrap: wrap;
 }
 
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
 .signSelect {
   width: auto;
   min-width: 160px;
