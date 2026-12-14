@@ -6,30 +6,8 @@
   box-sizing: border-box;
 }
 
-.rankingTable {
-  border-radius: 16px;
-  overflow: hidden;
-}
-
 .resultBar {
   width: 100%;
-}
-
-.rankingPyramid {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-.pyramid {
-  width: min(90vw, 400px);
-  margin: 0 auto;
-}
-
-.pyramidSvg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 /* マーカー */

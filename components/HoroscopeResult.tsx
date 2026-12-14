@@ -3,11 +3,11 @@
 import styles from "./HoroscopeResult.module.css";
 import { AverageRanking } from '@/types/ranking';
 import Card from "react-bootstrap/Card";
-import Table from "react-bootstrap/Table";
-import Badge from "react-bootstrap/Badge";
 import Link from "next/link";
 import { createCommonRanking } from "@/lib/ranking";
 import { translateZodiacSign } from "@/lib/zodiac";
+import RankingPyramid from "./RankingPyramid";
+import RankingTable from "./RankingTable";
 
 type Props = {
     myRank: number
@@ -17,39 +17,6 @@ type Props = {
 
 export default function HoroscopeResult({ myRank, zodiacSign, averageRankings }: Props) {
     const commonRanking = createCommonRanking(averageRankings);
-
-    const getPyramidSvgPosition = (rank: number, myAverageRank: number) => {
-        const pyramidTop = 20;
-        const pyramidHeight = 360;
-        const averageRankTop = ((myAverageRank - 1) / 12) * pyramidHeight;
-
-        return pyramidTop + averageRankTop + (rank - 1) * pyramidHeight / 12 / 12;
-    };
-
-    const createStarPoints = (
-        cx: number,
-        cy: number,
-        outerRadius: number,
-        innerRadius: number
-    ) => {
-        const points: string[] = [];
-
-        for (let i = 0; i < 10; i++) {
-            const angle = -Math.PI / 2 + (Math.PI * i) / 5;
-
-            const radius =
-                i % 2 === 0
-                    ? outerRadius
-                    : innerRadius;
-
-            const x = cx + Math.cos(angle) * radius;
-            const y = cy + Math.sin(angle) * radius;
-
-            points.push(`${x},${y}`);
-        }
-
-        return points.join(" ");
-    };
 
     // 自分の星座の平均順位
     const myAverage = commonRanking.find(
@@ -68,140 +35,9 @@ export default function HoroscopeResult({ myRank, zodiacSign, averageRankings }:
                 {myAverage ? (
                     <>
                         <section className={styles.resultBar}>
-                            <div className={styles.rankingPyramid}>
-
-                                {/* ピラミッド */}
-                                <div className={styles.pyramid}>
-                                    <svg
-                                        viewBox="-40 0 400 400"
-                                        className={styles.pyramidSvg}
-                                    >
-                                        <defs>
-                                            {/* ピラミッドのグラデーション */}
-                                            <linearGradient
-                                                id="pyramidGradient"
-                                                x1="0%"
-                                                y1="0%"
-                                                x2="0%"
-                                                y2="100%"
-                                            >
-                                                <stop
-                                                    offset="0%"
-                                                    stopColor="#ff3324"
-                                                />
-                                                <stop
-                                                    offset="35%"
-                                                    stopColor="#ffc107"
-                                                />
-                                                <stop
-                                                    offset="65%"
-                                                    stopColor="#38ff31"
-                                                />
-                                                <stop
-                                                    offset="100%"
-                                                    stopColor="#2735b9"
-                                                />
-                                            </linearGradient>
-                                        </defs>
-
-                                        {/* ピラミッド本体 */}
-                                        <polygon
-                                            points="160,20 330,380 -10,380"
-                                            fill="url(#pyramidGradient)"
-                                            stroke="#ffffff"
-                                            strokeWidth="4"
-                                            strokeLinejoin="round"
-                                        />
-
-                                        {/* 11本の順位区切り線 */}
-                                        {Array.from({ length: 11 }, (_, i) => {
-                                            const rank = i + 1;
-
-                                            // ピラミッド上のY座標
-                                            const y = 20 + (360 * rank) / 12;
-
-                                            // ピラミッドの斜辺に合わせてX座標を計算
-                                            const halfWidth = (170 * rank) / 12;
-
-                                            const leftX = 160 - halfWidth;
-                                            const rightX = 160 + halfWidth;
-
-                                            return (
-                                                <line
-                                                    key={rank}
-                                                    x1={leftX}
-                                                    y1={y}
-                                                    x2={rightX}
-                                                    y2={y}
-                                                    stroke="rgba(255, 255, 255, 0.75)"
-                                                    strokeWidth="1.5"
-                                                />
-                                            );
-                                        })}
-
-                                        {/* あなたのマーカー */}
-                                        <polygon
-                                            points={createStarPoints(
-                                                160,
-                                                getPyramidSvgPosition(myRank, myAverage.rank),
-                                                9,
-                                                4
-                                            )}
-                                            fill="#ffc107"
-                                            stroke="#ffffff"
-                                            strokeWidth="2"
-                                        />
-                                        {/* あなたのラベル */}
-                                        <text
-                                            x="175"
-                                            y={getPyramidSvgPosition(myRank, myAverage.rank)}
-                                            textAnchor="start"
-                                            dominantBaseline="middle"
-                                            fill="#ffffff"
-                                            fontSize="14"
-                                            fontWeight="bold"
-                                            stroke="#000000"
-                                            strokeWidth="1"
-                                            paintOrder="stroke"
-                                        >
-                                            あなた
-                                        </text>
-
-                                        {/* 順位 */}
-                                        {Array.from({ length: 12 }, (_, i) => {
-                                            const rank = i + 1;
-
-                                            // 順位ごとのY座標
-                                            const y =
-                                                20 +
-                                                (360 * (rank - 0.5)) / 12;
-
-                                            // ピラミッド左斜辺上のX座標
-                                            const pyramidX =
-                                                160 -
-                                                (170 * (y - 20)) / 360;
-
-                                            // 斜辺から左側へ少し離す
-                                            const x = pyramidX - 18;
-
-                                            return (
-                                                <text
-                                                    key={rank}
-                                                    x={x}
-                                                    y={y}
-                                                    textAnchor="middle"
-                                                    dominantBaseline="middle"
-                                                    fill="#ffffff"
-                                                    fontSize="14"
-                                                    fontWeight="bold"
-                                                >
-                                                    {rank}
-                                                </text>
-                                            );
-                                        })}
-                                    </svg>
-                                </div>
-                            </div>
+                            <RankingPyramid
+                                myMarker={{ myRank, myAverageRank: myAverage.rank }}
+                            />
                         </section>
 
                         <section className={styles.averageMyRank}>
@@ -235,50 +71,7 @@ export default function HoroscopeResult({ myRank, zodiacSign, averageRankings }:
                         🌟 星座別 平均順位ランキング
                     </h4>
 
-                    <Table hover responsive className={styles.rankingTable}>
-                        <thead>
-                            <tr>
-                                <th>順位</th>
-                                <th>星座</th>
-                                <th>平均順位</th>
-                                <th>件数</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {commonRanking.map((ranking, i) => (
-                                <tr
-                                    key={ranking.zodiacSign}
-                                    className={
-                                        ranking.zodiacSign === zodiacSign
-                                            ? "table-warning"
-                                            : ""
-                                    }
-                                >
-                                    <td>
-                                        {ranking.rank === 1 && "🥇"}
-                                        {ranking.rank === 2 && "🥈"}
-                                        {ranking.rank === 3 && "🥉"}
-                                        {ranking.rank >= 4 && ranking.rank}
-                                    </td>
-
-                                    <td>
-                                        {translateZodiacSign(ranking.zodiacSign)}
-
-                                        {ranking.zodiacSign === zodiacSign && (
-                                            <Badge bg="primary" className="ms-2">
-                                                あなた
-                                            </Badge>
-                                        )}
-                                    </td>
-
-                                    <td>{Math.round(averageRankings[i].averageScore * 1000) / 1000}位</td>
-
-                                    <td>{ranking.count}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </Table>
+                    <RankingTable rankings={commonRanking} highlightZodiacSign={zodiacSign} />
                 </section>
 
                 <div className="text-center mt-4">

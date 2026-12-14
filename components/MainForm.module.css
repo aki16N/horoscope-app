@@ -238,3 +238,36 @@
       opacity: 1;
   }
 }
+/* 今日の上位3星座 */
+.todayTop {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 215, 100, 0.35);
+}
+
+.todayTopTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffd86b;
+  margin-bottom: 0.75rem;
+}
+
+.todayTopList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: #fff;
+}
+
+.todayTopLink {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+}
+
+.todayTopLink:hover {
+  color: #fff;
+}

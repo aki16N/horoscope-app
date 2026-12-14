@@ -69,3 +69,19 @@ export function getJapanStartOfMonth(): Date {
 
     return new Date(Date.UTC(year, month - 1, 1) - JST_OFFSET_MS);
 }
+
+// 今日（日本時間）の日付キー（YYYY-MM-DD）を返す
+export function getJapanTodayDateKey(): string {
+    return toJapanDateKey(getJapanTodayRange().startOfToday);
+}
+
+// 日付キー（YYYY-MM-DD）を「2026年12月14日」の形式に変換する
+export function formatJapaneseDate(dateKey: string): string {
+    const [year, month, day] = dateKey.split("-").map(Number);
+    return `${year}年${month}月${day}日`;
+}
+
+// 日時を日本時間の「HH:MM」に変換する
+export function formatJapanTime(date: Date): string {
+    return new Date(date.getTime() + JST_OFFSET_MS).toISOString().slice(11, 16);
+}

@@ -3,7 +3,10 @@ import { createRanking } from '@/actions/createRanking';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Alert, Button, Container, Form } from 'react-bootstrap';
-import { CONFIRM_MESSAGE, ERROR_MESSAGES } from '@/lib/message';
+import Link from 'next/link';
+import { CONFIRM_MESSAGE, ERROR_MESSAGES, RANKING_MESSAGES } from '@/lib/message';
+import { RankedAverageRanking } from '@/lib/ranking';
+import { translateZodiacSign } from '@/lib/zodiac';
 
 import styles from "./MainForm.module.css";
 import ZodiacCircle from './ZodiacCircle';
@@ -17,7 +20,9 @@ type MainFormProps = {
     userId: string;
     score: number;
   } | null,
-  zodiacSignOfUser: string | null
+  zodiacSignOfUser: string | null,
+  // 今日の上位3位までの星座
+  todayTopRankings: RankedAverageRanking[]
 }
 
 const zodiacSigns = [
@@ -35,7 +40,7 @@ const zodiacSigns = [
   "♓",
 ];
 
-export default function MainForm({ todayRanking, zodiacSignOfUser }: MainFormProps) {
+export default function MainForm({ todayRanking, zodiacSignOfUser, todayTopRankings }: MainFormProps) {
   const router = useRouter();
   const [isError, setIsError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -177,6 +182,23 @@ export default function MainForm({ todayRanking, zodiacSignOfUser }: MainFormPro
           <Button className={styles.button} onClick={getFortune} disabled={isLoading}>
             {todayRanking ? "✨ 占い結果 ✨" : "✨ 占う ✨"}
           </Button>
+
+          {/* 今日の上位3星座と公開ランキングへのリンク */}
+          {todayTopRankings.length > 0 && (
+            <section className={styles.todayTop}>
+              <h2 className={styles.todayTopTitle}>{RANKING_MESSAGES.TOP3_TITLE}</h2>
+              <ol className={styles.todayTopList}>
+                {todayTopRankings.map((ranking) => (
+                  <li key={ranking.zodiacSign}>
+                    {["🥇", "🥈", "🥉"][ranking.rank - 1]} {translateZodiacSign(ranking.zodiacSign)}
+                  </li>
+                ))}
+              </ol>
+              <Link href="/ranking" className={styles.todayTopLink}>
+                {RANKING_MESSAGES.SEE_ALL_RANKING}
+              </Link>
+            </section>
+          )}
         </div>
 
         {/* ボタン押下処理中のみ表示 */}

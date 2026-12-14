@@ -2,6 +2,7 @@ import { getTodayFortune } from "@/actions/getTodayFortune";
 import { authOptions } from "@/auth/authOption";
 import MainForm from "@/components/MainForm";
 import { prisma } from "@/lib/prisma";
+import { getCachedTodayTopRankings } from "@/lib/rankingQuery";
 import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
@@ -51,9 +52,12 @@ export default async function Home() {
     todayRanking = await getTodayFortune(userId);
   }
 
+  // 今日の上位3星座（全ユーザー共通なので、データだけキャッシュする）
+  const todayTopRankings = await getCachedTodayTopRankings();
+
   return (
     <div>
-      <MainForm todayRanking={todayRanking} zodiacSignOfUser={zodiacSignOfUser} />
+      <MainForm todayRanking={todayRanking} zodiacSignOfUser={zodiacSignOfUser} todayTopRankings={todayTopRankings} />
     </div>
   );
 }

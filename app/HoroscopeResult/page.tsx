@@ -2,7 +2,7 @@ import HoroscopeResult from "@/components/HoroscopeResult";
 import styles from "./page.module.css";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { AverageRanking } from "@/types/ranking";
+import { getTodayAverageRankings } from "@/lib/rankingQuery";
 import StarField from "@/components/StarField";
 import { findUserId } from "@/lib/user";
 import { Metadata } from "next";
@@ -10,6 +10,11 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "統計的星座占い｜占い結果",
   description: "星座ごとの統計データをもとに、あなたの今日の運勢ランキングを表示したページです。",
+  // 本人だけが見られる個人の結果ページなので、検索結果には載せない
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 type Props = {
@@ -38,36 +43,8 @@ export default async function RankResult({ searchParams }: Props) {
     redirect("/");
   }
 
-  const result = await prisma.$queryRaw<AverageRanking[]>
-  `
-  SELECT 
-    u."zodiacSign",
-    AVG(r.score) AS "averageScore",
-    COUNT(*) AS "count"
-  FROM "Ranking" r
-  JOIN "User" u
-    ON r."userId" = u.id
-  WHERE
-    u."zodiacSign" IS NOT NULL
-    AND r."score" IS NOT NULL
-    AND r."createdAt" >= (date_trunc('day', NOW() AT TIME ZONE 'Asia/Tokyo')
-    AT TIME ZONE 'Asia/Tokyo'
-    AT TIME ZONE 'UTC'
-  )
-  AND r."createdAt" < (
-    (date_trunc('day', NOW() AT TIME ZONE 'Asia/Tokyo') + INTERVAL '1 day')
-    AT TIME ZONE 'Asia/Tokyo'
-    AT TIME ZONE 'UTC'
-  )
-  GROUP BY u."zodiacSign"
-  ORDER BY AVG(r.score) ASC;
-  `;
-
-  const averageRankingOfZodiacSigns = result.map((item) => ({
-    zodiacSign: item.zodiacSign,
-    averageScore: Number(item.averageScore),
-    count: Number(item.count),
-  }));
+  // 当日（日本時間）の星座ごとの平均スコア（平均スコアの昇順）
+  const averageRankingOfZodiacSigns = await getTodayAverageRankings();
 
   return (
     <main className={styles.page}>
