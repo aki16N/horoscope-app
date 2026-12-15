@@ -1,6 +1,8 @@
 
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { saveRecentSnapshots } from "@/lib/snapshot";
 
 export const dynamic = "force-dynamic";
 
@@ -103,6 +105,17 @@ export async function GET(request: Request) {
       createdCount++;
     }
 
+    // 前日分のランキングを確定保存する（古いダミーデータを削除する前に行う）
+    console.info("前日分のランキングを確定保存");
+    const snapshotDates = await saveRecentSnapshots();
+
+    // 確定したランキングを使う公開ページを、次のアクセス時に作り直す
+    revalidatePath("/ranking");
+    revalidatePath("/ranking/daily/[date]", "page");
+    revalidatePath("/ranking/weekly");
+    revalidatePath("/ranking/monthly/[month]", "page");
+    revalidatePath("/sitemap.xml");
+
     // 当日分のダミーデータ作成後、1カ月以上前のダミーユーザーのランキングを削除
     console.info("古いダミーデータ削除");
     const { count: deletedCount } = await prisma.ranking.deleteMany({
@@ -121,6 +134,7 @@ export async function GET(request: Request) {
       createdCount,
       skippedCount,
       deletedCount,
+      snapshotDates,
       totalDummyUsers: dummyUsers.length,
     });
   } catch (error) {

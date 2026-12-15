@@ -9,9 +9,25 @@ type Props = {
     rankings: RankedAverageRanking[];
     // 「あなた」バッジを付けて強調する星座
     highlightZodiacSign?: string | null;
+    // 前日からの順位の変化（プラスが上昇、null は前日のデータ無し）。指定すると「前日比」列を表示する
+    rankChanges?: Record<string, number | null>;
 };
 
-export default function RankingTable({ rankings, highlightZodiacSign = null }: Props) {
+// 順位の変化を「↑2」「↓1」「→」の形式にする
+function formatRankChange(change: number | null | undefined): string {
+    if (change === null || change === undefined) {
+        return "-";
+    }
+    if (change > 0) {
+        return `↑${change}`;
+    }
+    if (change < 0) {
+        return `↓${-change}`;
+    }
+    return "→";
+}
+
+export default function RankingTable({ rankings, highlightZodiacSign = null, rankChanges }: Props) {
     return (
         <Table hover responsive className={styles.rankingTable}>
             <thead>
@@ -20,6 +36,7 @@ export default function RankingTable({ rankings, highlightZodiacSign = null }: P
                     <th>星座</th>
                     <th>平均順位</th>
                     <th>件数</th>
+                    {rankChanges && <th>前日比</th>}
                 </tr>
             </thead>
 
@@ -54,6 +71,8 @@ export default function RankingTable({ rankings, highlightZodiacSign = null }: P
                         <td>{Math.round(ranking.averageScore * 1000) / 1000}位</td>
 
                         <td>{ranking.count}</td>
+
+                        {rankChanges && <td>{formatRankChange(rankChanges[ranking.zodiacSign])}</td>}
                     </tr>
                 ))}
             </tbody>

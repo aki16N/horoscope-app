@@ -95,3 +95,20 @@ model Ranking {
   createdAt DateTime @default(now())
 }
 
+
+// 日ごとの星座別ランキングのスナップショット
+// Cron（JST 0:00）で前日分を確定保存する。ユーザーの星座変更や古いダミーデータの削除で過去の集計が変わらないようにするため
+model DailyZodiacRanking {
+  id               Int      @id @default(autoincrement())
+  date             DateTime @db.Date // 日本時間の日付
+  zodiacSign       String
+  averageScore     Float
+  rank             Int // その日の順位（同率は同順位）
+  scoreSum         Int // 週別・月別を件数で重み付けして平均するための合計スコア
+  count            Int // ダミーを含む件数
+  participantCount Int // ダミーを除いた人数
+  createdAt        DateTime @default(now())
+
+  @@unique([date, zodiacSign])
+  @@index([zodiacSign, date])
+}

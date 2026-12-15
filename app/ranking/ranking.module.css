@@ -113,3 +113,52 @@
 .about p {
   margin: 0;
 }
+
+/* 日別のリンク一覧（週別・月別ページ） */
+.dayList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.5rem;
+}
+
+.dayList a {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.dayList a:hover {
+  border-color: rgba(255, 216, 107, 0.6);
+}
+
+.dayListTop {
+  display: block;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  margin-top: 0.15rem;
+}
+
+/* 前後の日・月へのリンク */
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  font-size: 0.9rem;
+}
+
+.pager a {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.pager a:hover {
+  color: #fff;
+}

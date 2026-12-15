@@ -4,24 +4,16 @@ import styles from "./ranking.module.css";
 import StarField from "@/components/StarField";
 import RankingPyramid from "@/components/RankingPyramid";
 import RankingTable from "@/components/RankingTable";
-import { createCommonRanking, RankedAverageRanking } from "@/lib/ranking";
+import RankingNav from "@/components/RankingNav";
+import { createCommonRanking, createTopSummary } from "@/lib/ranking";
 import { getTodayAverageRankings, getTodayParticipantCount } from "@/lib/rankingQuery";
 import { formatJapaneseDate, formatJapanTime, getJapanTodayDateKey } from "@/lib/date";
-import { formatZodiacSignWithKanji } from "@/lib/zodiac";
 import { createPageMetadata, SITE_NAME } from "@/lib/metadata";
 import { RANKING_MESSAGES } from "@/lib/message";
 
 // Cookie やセッションは読まず、5分ごとに作り直す静的ページとして配信する
 // （値はリテラルで書く必要がある。lib/rankingQuery.ts の PUBLIC_RANKING_REVALIDATE_SECONDS と揃える）
 export const revalidate = 300;
-
-// 上位3星座を「1位が獅子座（しし座）、2位が…」の文にする
-function createTopSummary(rankings: RankedAverageRanking[]): string {
-    return rankings
-        .filter((ranking) => ranking.rank <= 3)
-        .map((ranking) => `${ranking.rank}位が${formatZodiacSignWithKanji(ranking.zodiacSign)}`)
-        .join("、");
-}
 
 export async function generateMetadata(): Promise<Metadata> {
     const today = formatJapaneseDate(getJapanTodayDateKey());
@@ -55,6 +47,8 @@ export default async function RankingPage() {
                     今日の星座ランキング
                     <span className={styles.titleDate}>{today}の12星座占いの順位</span>
                 </h1>
+
+                <RankingNav current="today" />
 
                 <p className={styles.lead}>{RANKING_MESSAGES.ABOUT_SHORT}</p>
 

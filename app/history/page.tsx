@@ -6,9 +6,9 @@ import HistoryView from "@/components/HistoryView";
 import { prisma } from "@/lib/prisma";
 import { findCurrentUser } from "@/lib/user";
 import { getJapanRecentDays, getJapanStartOfMonth, toJapanDateKey } from "@/lib/date";
-import { HISTORY_PERIODS, HistoryPeriod, RankedAverageRanking, createCommonRanking } from "@/lib/ranking";
+import { HISTORY_PERIODS, HistoryPeriod, RankedAverageRanking, createCommonRanking, createWeightedRanking } from "@/lib/ranking";
 import { ZODIAC_SIGN_KEYS } from "@/lib/zodiac";
-import { AverageRanking, DailyZodiacAverage, MonthlyStats } from "@/types/ranking";
+import { DailyZodiacAverage, MonthlyStats } from "@/types/ranking";
 
 export const metadata: Metadata = {
   title: "統計的星座占い｜順位の履歴と星座の推移",
@@ -131,21 +131,5 @@ export default async function HistoryPage() {
 // 指定した日付の範囲で星座ごとの平均スコアを集計し、順位を付ける
 function createPeriodRanking(dailyAverages: DailyZodiacAverage[], periodDateKeys: string[]): RankedAverageRanking[] {
   const dateKeySet = new Set(periodDateKeys);
-  const totals = new Map<string, { scoreSum: number; count: number }>();
-  for (const row of dailyAverages) {
-    if (!dateKeySet.has(row.date)) {
-      continue;
-    }
-    const total = totals.get(row.zodiacSign) ?? { scoreSum: 0, count: 0 };
-    total.scoreSum += row.averageScore * row.count;
-    total.count += row.count;
-    totals.set(row.zodiacSign, total);
-  }
-
-  const averages: AverageRanking[] = [...totals.entries()].map(([zodiacSign, total]) => ({
-    zodiacSign,
-    averageScore: total.scoreSum / total.count,
-    count: total.count,
-  }));
-  return createCommonRanking(averages);
+  return createWeightedRanking(dailyAverages.filter((row) => dateKeySet.has(row.date)));
 }

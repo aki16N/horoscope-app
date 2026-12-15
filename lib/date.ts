@@ -85,3 +85,51 @@ export function formatJapaneseDate(dateKey: string): string {
 export function formatJapanTime(date: Date): string {
     return new Date(date.getTime() + JST_OFFSET_MS).toISOString().slice(11, 16);
 }
+
+// 日付キー（YYYY-MM-DD）として正しい実在の日付かどうか
+export function isValidDateKey(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return false;
+    }
+    const date = new Date(`${value}T00:00:00Z`);
+    return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+// 月キー（YYYY-MM）として正しいかどうか
+export function isValidMonthKey(value: string): boolean {
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+
+// 日付キーに日数を足す（マイナスで過去へ）
+export function addDaysToDateKey(dateKey: string, days: number): string {
+    const date = new Date(`${dateKey}T00:00:00Z`);
+    return new Date(date.getTime() + days * ONE_DAY_MS).toISOString().slice(0, 10);
+}
+
+// 日付キーを DB の DATE 型の値（UTC 0時の Date）に変換する
+export function dateKeyToDbDate(dateKey: string): Date {
+    return new Date(`${dateKey}T00:00:00Z`);
+}
+
+// DB の DATE 型の値を日付キーに変換する
+export function dbDateToDateKey(date: Date): string {
+    return date.toISOString().slice(0, 10);
+}
+
+// 月キー（YYYY-MM）を「2026年12月」の形式に変換する
+export function formatJapaneseMonth(monthKey: string): string {
+    const [year, month] = monthKey.split("-").map(Number);
+    return `${year}年${month}月`;
+}
+
+// 月キーに月数を足す（マイナスで過去へ）
+export function addMonthsToMonthKey(monthKey: string, months: number): string {
+    const [year, month] = monthKey.split("-").map(Number);
+    return new Date(Date.UTC(year, month - 1 + months, 1)).toISOString().slice(0, 7);
+}
+
+// 日付キーを「12/14」の形式に変換する
+export function formatShortDate(dateKey: string): string {
+    const [, month, day] = dateKey.split("-").map(Number);
+    return `${month}/${day}`;
+}
