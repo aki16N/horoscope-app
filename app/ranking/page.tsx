@@ -5,6 +5,7 @@ import StarField from "@/components/StarField";
 import RankingPyramid from "@/components/RankingPyramid";
 import RankingTable from "@/components/RankingTable";
 import RankingNav from "@/components/RankingNav";
+import ZodiacLinks from "@/components/ZodiacLinks";
 import { createCommonRanking, createTopSummary } from "@/lib/ranking";
 import { getTodayAverageRankings, getTodayParticipantCount } from "@/lib/rankingQuery";
 import { formatJapaneseDate, formatJapanTime, getJapanTodayDateKey } from "@/lib/date";
@@ -77,6 +78,8 @@ export default async function RankingPage() {
                         {RANKING_MESSAGES.JOIN_BUTTON}
                     </Link>
                 </div>
+
+                <ZodiacLinks />
 
                 <section className={styles.about}>
                     <h2>このランキングについて</h2>

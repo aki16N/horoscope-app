@@ -114,6 +114,7 @@ export async function GET(request: Request) {
     revalidatePath("/ranking/daily/[date]", "page");
     revalidatePath("/ranking/weekly");
     revalidatePath("/ranking/monthly/[month]", "page");
+    revalidatePath("/ranking/zodiac/[sign]", "page");
     revalidatePath("/sitemap.xml");
 
     // 当日分のダミーデータ作成後、1カ月以上前のダミーユーザーのランキングを削除

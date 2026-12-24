@@ -1,5 +1,6 @@
 import Table from "react-bootstrap/Table";
 import Badge from "react-bootstrap/Badge";
+import Link from "next/link";
 import styles from "./RankingTable.module.css";
 import { RankedAverageRanking } from "@/lib/ranking";
 import { translateZodiacSign } from "@/lib/zodiac";
@@ -58,7 +59,9 @@ export default function RankingTable({ rankings, highlightZodiacSign = null, ran
                         </td>
 
                         <td>
-                            {translateZodiacSign(ranking.zodiacSign)}
+                            <Link href={`/ranking/zodiac/${ranking.zodiacSign}`} className={styles.zodiacLink}>
+                                {translateZodiacSign(ranking.zodiacSign)}
+                            </Link>
 
                             {ranking.zodiacSign === highlightZodiacSign && (
                                 <Badge bg="primary" className="ms-2">

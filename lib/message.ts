@@ -34,4 +34,18 @@ export const RANKING_MESSAGES = {
     PARTICIPANTS_PERIOD: (count: number) => `延べ参加者：${count}人`,
     NO_DATA_MONTH: "この月の確定したランキングはまだありません。\n明日の0時以降に、今日までの結果が反映されます。",
     NO_DATA_WEEK: "直近7日間の確定したランキングはまだありません。",
+    ZODIAC_LINKS_TITLE: "🔮 12星座別のランキング",
+    POPULAR_LINK: "👥 参加者が多い星座を見る →",
+    // 星座別ページ
+    ZODIAC_TODAY_RANK: (signName: string, rank: number) => `今日の${signName}は、12星座中${rank}位です。`,
+    ZODIAC_NO_DATA_TODAY: (signName: string) => `今日の${signName}の集計データはまだありません。`,
+    ZODIAC_TREND_NOTE: "過去の日は毎日0時（日本時間）に確定した順位、最終日は今日の途中経過です。上にいくほど上位です。",
+    ZODIAC_NO_TREND: "まだ順位の記録がありません。",
+    ZODIAC_MONTH_NOTE: "今月の平均順位は、今月の各日の順位（今日は途中経過）を平均したものです。",
+    // 人気の星座ページ
+    POPULAR_LEAD: (days: number) => `直近${days}日間に占った人の数を星座ごとに数えたランキングです。運勢の良し悪しとは関係ありません。`,
+    POPULAR_TOTAL: (count: number) => `直近30日間の参加者：${count}人`,
+    POPULAR_NO_DATA: "まだ参加者のデータがありません。",
+    POPULAR_NOTE:
+        "同じ人が何日占っても1人として数えています。星座は各ユーザーが現在選んでいる星座で数え、ランキング用に自動で作るスコアは含めていません。",
 } as const;

@@ -6,9 +6,10 @@ import StarField from "@/components/StarField";
 import RankingPyramid from "@/components/RankingPyramid";
 import RankingTable from "@/components/RankingTable";
 import RankingNav from "@/components/RankingNav";
+import ZodiacLinks from "@/components/ZodiacLinks";
 import DailyArchiveList from "../../DailyArchiveList";
 import { createTopSummary } from "@/lib/ranking";
-import { getDailyTopSigns, getSnapshotDateKeys, getSnapshotRows, summarizePeriod } from "@/lib/archiveQuery";
+import { getDailyTopSigns, getSnapshotRows, summarizePeriod } from "@/lib/archiveQuery";
 import { addDaysToDateKey, addMonthsToMonthKey, formatJapaneseMonth, getJapanTodayDateKey, isValidMonthKey } from "@/lib/date";
 import { createPageMetadata, SITE_NAME } from "@/lib/metadata";
 import { RANKING_MESSAGES } from "@/lib/message";
@@ -75,10 +76,7 @@ export default async function MonthlyRankingPage({ params }: Props) {
         notFound();
     }
 
-    const [rows, dateKeys] = await Promise.all([
-        getSnapshotRows(range.startKey, range.endKey),
-        getSnapshotDateKeys(),
-    ]);
+    const rows = await getSnapshotRows(range.startKey, range.endKey);
     // 今月はまだデータが無くてもページを出す（月初など）。過去の月でデータが無ければ404
     if (rows.length === 0 && !range.isCurrentMonth) {
         notFound();
@@ -86,9 +84,6 @@ export default async function MonthlyRankingPage({ params }: Props) {
 
     const { rankings, participantCount, dayCount } = summarizePeriod(rows);
     const monthLabel = formatJapaneseMonth(month);
-    const previousMonth = addMonthsToMonthKey(month, -1);
-    const hasPreviousMonth = dateKeys.some((key) => key.startsWith(previousMonth));
-    const nextMonth = range.isCurrentMonth ? null : addMonthsToMonthKey(month, 1);
 
     return (
         <main className={styles.page}>
@@ -131,28 +126,13 @@ export default async function MonthlyRankingPage({ params }: Props) {
                     <p className={styles.noData}>{RANKING_MESSAGES.NO_DATA_MONTH}</p>
                 )}
 
-                <div className={styles.pager}>
-                    <span>
-                        {hasPreviousMonth && (
-                            <Link href={`/ranking/monthly/${previousMonth}`}>
-                                ← {formatJapaneseMonth(previousMonth)}
-                            </Link>
-                        )}
-                    </span>
-                    <span>
-                        {nextMonth && (
-                            <Link href={`/ranking/monthly/${nextMonth}`}>
-                                {formatJapaneseMonth(nextMonth)} →
-                            </Link>
-                        )}
-                    </span>
-                </div>
-
                 <div className={styles.cta}>
                     <Link href="/" className={styles.ctaButton}>
                         {RANKING_MESSAGES.JOIN_BUTTON}
                     </Link>
                 </div>
+
+                <ZodiacLinks />
 
                 <section className={styles.about}>
                     <h2>このランキングについて</h2>

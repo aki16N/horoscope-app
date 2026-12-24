@@ -74,10 +74,15 @@ export default function HoroscopeResult({ myRank, zodiacSign, averageRankings }:
                     <RankingTable rankings={commonRanking} highlightZodiacSign={zodiacSign} />
                 </section>
 
-                <div className="text-center mt-4">
+                <div className="text-center mt-4 d-flex flex-wrap justify-content-center gap-2">
                     <Link href="/history" className="btn btn-outline-light">
                         📈 これまでの順位と星座の推移を見る
                     </Link>
+                    {zodiacSign && (
+                        <Link href={`/ranking/zodiac/${zodiacSign}`} className="btn btn-outline-light">
+                            🔮 {translateZodiacSign(zodiacSign)}の順位の推移を見る
+                        </Link>
+                    )}
                 </div>
             </section>
         </section>

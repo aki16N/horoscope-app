@@ -1,0 +1,66 @@
+.wrapper {
+  margin-top: 2.5rem;
+}
+
+.title {
+  text-align: center;
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.5rem;
+}
+
+.link {
+  display: block;
+  padding: 0.5rem 0.25rem;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: #fff;
+  border-color: rgba(255, 216, 107, 0.6);
+}
+
+.active {
+  color: #1a1440;
+  background: #ffd86b;
+  border-color: #ffd86b;
+}
+
+.active:hover {
+  color: #1a1440;
+}
+
+.kanji {
+  display: block;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.kana {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.popular {
+  text-align: center;
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+}
+
+.popular a {
+  color: #ffd86b;
+}

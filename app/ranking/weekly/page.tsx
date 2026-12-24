@@ -5,6 +5,7 @@ import StarField from "@/components/StarField";
 import RankingPyramid from "@/components/RankingPyramid";
 import RankingTable from "@/components/RankingTable";
 import RankingNav from "@/components/RankingNav";
+import ZodiacLinks from "@/components/ZodiacLinks";
 import DailyArchiveList from "../DailyArchiveList";
 import { createTopSummary } from "@/lib/ranking";
 import { getDailyTopSigns, getSnapshotRows, summarizePeriod } from "@/lib/archiveQuery";
@@ -84,6 +85,8 @@ export default async function WeeklyRankingPage() {
                         {RANKING_MESSAGES.JOIN_BUTTON}
                     </Link>
                 </div>
+
+                <ZodiacLinks />
 
                 <section className={styles.about}>
                     <h2>このランキングについて</h2>

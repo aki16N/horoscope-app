@@ -2,3 +2,9 @@
   border-radius: 16px;
   overflow: hidden;
 }
+
+
+/* 星座名から星座別ページへのリンク */
+.zodiacLink {
+  color: inherit;
+}

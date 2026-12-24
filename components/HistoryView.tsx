@@ -150,6 +150,9 @@ export default function HistoryView({
                 <p className={styles.note}>
                     {hasMyHistory ? "あなたの順位と、" : ""}
                     {selectedSignName}の日ごとの順位（12星座中）です。上にいくほど好調です。
+                    <Link href={`/ranking/zodiac/${selectedSign}`} className="ms-2">
+                        {selectedSignName}のランキングページへ →
+                    </Link>
                 </p>
 
                 <div className={styles.chartPanel}>

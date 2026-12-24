@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getSnapshotDateKeys } from "@/lib/archiveQuery";
 import { dateKeyToDbDate, getJapanTodayDateKey } from "@/lib/date";
+import { ZODIAC_SIGN_KEYS } from "@/lib/zodiac";
 
 // 日別アーカイブが毎日増えるので、1時間ごとに作り直す（Cron が前日分を確定したときにも作り直す）
 export const revalidate = 3600;
@@ -28,6 +29,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.8,
+    },
+    // 星座別ページ
+    ...ZODIAC_SIGN_KEYS.map((sign) => ({
+      url: `${baseUrl}/ranking/zodiac/${sign}`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    })),
+    {
+      url: `${baseUrl}/ranking/popular`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.6,
     },
     ...months.map((month) => ({
       url: `${baseUrl}/ranking/monthly/${month}`,

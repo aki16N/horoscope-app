@@ -73,3 +73,36 @@ export const getCachedTodayTopRankings = unstable_cache(
   ["today-top-rankings"],
   { revalidate: PUBLIC_RANKING_REVALIDATE_SECONDS }
 );
+
+export type PopularZodiacSign = {
+  zodiacSign: string;
+  userCount: number;
+};
+
+// 直近days日間（今日を含む、日本時間）に占ったユーザーの人数を星座ごとに数える（ダミーユーザーは除く）
+// 星座はユーザーが現在選んでいる星座で数える
+export async function getPopularZodiacSigns(days: number): Promise<PopularZodiacSign[]> {
+  const result = await prisma.$queryRaw<{ zodiacSign: string; userCount: bigint }[]>(Prisma.sql`
+    SELECT
+      u."zodiacSign",
+      COUNT(DISTINCT r."userId") AS "userCount"
+    FROM "Ranking" r
+    JOIN "User" u
+      ON r."userId" = u.id
+    WHERE
+      u."isDummy" = false
+      AND u."zodiacSign" IS NOT NULL
+      AND r."createdAt" >= (
+        (date_trunc('day', NOW() AT TIME ZONE 'Asia/Tokyo') - make_interval(days => ${days - 1}::int))
+        AT TIME ZONE 'Asia/Tokyo'
+        AT TIME ZONE 'UTC'
+      )
+    GROUP BY u."zodiacSign"
+    ORDER BY COUNT(DISTINCT r."userId") DESC
+  `);
+
+  return result.map((item) => ({
+    zodiacSign: item.zodiacSign,
+    userCount: Number(item.userCount),
+  }));
+}

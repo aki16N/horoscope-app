@@ -6,9 +6,10 @@ import StarField from "@/components/StarField";
 import RankingPyramid from "@/components/RankingPyramid";
 import RankingTable from "@/components/RankingTable";
 import RankingNav from "@/components/RankingNav";
+import ZodiacLinks from "@/components/ZodiacLinks";
 import { createTopSummary } from "@/lib/ranking";
-import { getDailySnapshotRanking, getSnapshotDateKeys } from "@/lib/archiveQuery";
-import { addDaysToDateKey, formatJapaneseDate, formatJapaneseMonth, getJapanTodayDateKey, isValidDateKey } from "@/lib/date";
+import { getDailySnapshotRanking } from "@/lib/archiveQuery";
+import { addDaysToDateKey, formatJapaneseDate, getJapanTodayDateKey, isValidDateKey } from "@/lib/date";
 import { createPageMetadata, SITE_NAME } from "@/lib/metadata";
 import { RANKING_MESSAGES } from "@/lib/message";
 
@@ -63,10 +64,9 @@ export default async function DailyRankingPage({ params }: Props) {
         notFound();
     }
 
-    const [{ rankings, participantCount }, previousDay, dateKeys] = await Promise.all([
+    const [{ rankings, participantCount }, previousDay] = await Promise.all([
         getDailySnapshotRanking(date),
         getDailySnapshotRanking(addDaysToDateKey(date, -1)),
-        getSnapshotDateKeys(),
     ]);
     if (rankings.length === 0) {
         notFound();
@@ -83,13 +83,9 @@ export default async function DailyRankingPage({ params }: Props) {
         )
         : undefined;
 
-    // 前後の日（スナップショットがある日だけ。翌日が今日なら今日のランキングへ）
-    const previousKey = [...dateKeys].reverse().find((key) => key < date);
-    const nextKey = dateKeys.find((key) => key > date);
     const isYesterday = addDaysToDateKey(date, 1) === getJapanTodayDateKey();
 
     const dateLabel = formatJapaneseDate(date);
-    const monthKey = date.slice(0, 7);
 
     return (
         <main className={styles.page}>
@@ -118,35 +114,13 @@ export default async function DailyRankingPage({ params }: Props) {
                 <h2 className={styles.sectionTitle}>🌟 12星座の平均順位ランキング</h2>
                 <RankingTable rankings={rankings} rankChanges={rankChanges} />
 
-                <div className={styles.pager}>
-                    <span>
-                        {previousKey && (
-                            <Link href={`/ranking/daily/${previousKey}`}>
-                                ← {formatJapaneseDate(previousKey)}
-                            </Link>
-                        )}
-                    </span>
-                    <span>
-                        <Link href={`/ranking/monthly/${monthKey}`}>
-                            {formatJapaneseMonth(monthKey)}のランキング
-                        </Link>
-                    </span>
-                    <span>
-                        {isYesterday ? (
-                            <Link href="/ranking">今日のランキング →</Link>
-                        ) : nextKey && (
-                            <Link href={`/ranking/daily/${nextKey}`}>
-                                {formatJapaneseDate(nextKey)} →
-                            </Link>
-                        )}
-                    </span>
-                </div>
-
                 <div className={styles.cta}>
                     <Link href="/" className={styles.ctaButton}>
                         {RANKING_MESSAGES.JOIN_BUTTON}
                     </Link>
                 </div>
+
+                <ZodiacLinks />
 
                 <section className={styles.about}>
                     <h2>このランキングについて</h2>
