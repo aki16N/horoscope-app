@@ -8,7 +8,7 @@ type Props = {
     current?: string;
 };
 
-// 12星座別ページと人気の星座ページへのリンク（公開ランキングページの下部に置く）
+// 12星座別ページへのリンク（公開ランキングページの下部に置く）
 export default function ZodiacLinks({ current }: Props) {
     return (
         <nav className={styles.wrapper} aria-label="12星座別のランキング">
@@ -27,9 +27,6 @@ export default function ZodiacLinks({ current }: Props) {
                     </li>
                 ))}
             </ul>
-            <p className={styles.popular}>
-                <Link href="/ranking/popular">{RANKING_MESSAGES.POPULAR_LINK}</Link>
-            </p>
         </nav>
     );
 }
