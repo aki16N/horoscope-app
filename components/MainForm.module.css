@@ -4,6 +4,8 @@
   display:flex;
   justify-content:center;
   align-items:center;
+  /* カードが画面より高くても、上にはみ出す星座マークが切れないように余白を取る */
+  padding:72px 0;
   position:relative;
   overflow:hidden;
   background:
@@ -33,7 +35,8 @@
 .card {
   position:relative;
   z-index:10;
-  width:420px;
+  width:100%;
+  max-width:420px;
   padding:80px 50px;
   text-align:center;
   border-radius:30px;
@@ -270,4 +273,65 @@
 
 .todayTopLink:hover {
   color: #fff;
+}
+
+/* スマホ */
+@media (max-width: 575.98px) {
+  .main {
+    padding: 64px 0 32px;
+  }
+
+  .card {
+    padding: 64px 24px 32px;
+    border-radius: 24px;
+  }
+
+  .zodiacIcon {
+    width: 100px;
+    height: 100px;
+    margin: -114px auto 20px;
+  }
+
+  .zodiac {
+    font-size: 50px;
+  }
+
+  .subtitle {
+    font-size: 18px;
+    letter-spacing: 3px;
+    margin-bottom: 0;
+  }
+
+  .title {
+    font-size: clamp(34px, 11vw, 42px);
+    letter-spacing: 0.12em;
+    margin: 12px 0;
+  }
+
+  .divider {
+    margin: 12px;
+  }
+
+  .description {
+    font-size: 16px;
+  }
+
+  .button {
+    margin-top: 28px;
+    width: 100%;
+    max-width: 280px;
+    height: 64px;
+    font-size: 24px;
+  }
+
+  .todayTop {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+  }
+
+  /* 指で押しやすい高さにする */
+  .todayTopLink {
+    display: inline-block;
+    padding: 0.5rem;
+  }
 }

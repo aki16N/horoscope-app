@@ -31,3 +31,18 @@
   color: #1a1440;
   background: #ffd86b;
 }
+
+/* スマホ：4つを等幅で1行に並べ、指で押しやすい高さにする */
+@media (max-width: 575.98px) {
+  .nav {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .link {
+    flex: 1;
+    padding: 0.5rem 0;
+    text-align: center;
+  }
+}

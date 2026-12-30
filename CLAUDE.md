@@ -106,4 +106,5 @@ types/          AverageRanking 型, next-auth の Session 拡張
 - ランキング表 (`RankingTable`) の「平均順位」列は、各行の `ranking.averageScore` を読む(SQL の並び順には依存しない)。ピラミッドは同率があっても並び順で1段ずつ星座を置き、左の数字は同率込みの順位を表示する。
 - **エラーハンドリング**: Server Action では Prisma の例外 (`PrismaClientInitializationError`, `P2002`, `P2025` など) を `ERROR_MESSAGES` の文言に変換して throw し、クライアント (`MainForm`) が `Alert` で表示する。ページ側の予期しない例外は `app/error.tsx` へ。新しい文言は `lib/message.ts` に追加する。
 - 結果ページは `rankId` が自分 (セッション or ゲスト Cookie) の Ranking でなければ `/` にリダイレクトする。他人の rankId を見られないようにする条件 (`where: { id: rankId, userId }`) は維持すること。
+- **レスポンシブ**: スマホ用のスタイルは各 CSS Modules の末尾に `@media (max-width: 575.98px)` (Bootstrap の sm 未満) でまとめる。幅320px でも横スクロールが出ないようにする。推移グラフ (`RankTrendChart`) は幅480px 未満で終端ラベルを省く。
 - コメント・ログ・UI 文言は日本語。

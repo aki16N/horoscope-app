@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="text-center py-5">
+    <div className="text-center px-3 py-5">
       <h1>404</h1>
 
       <h2>ページが見つかりません</h2>

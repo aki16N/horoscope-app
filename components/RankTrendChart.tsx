@@ -15,7 +15,10 @@ type Props = {
 };
 
 const HEIGHT = 300;
-const MARGIN = { top: 16, right: 84, bottom: 32, left: 40 };
+const BASE_MARGIN = { top: 16, right: 84, bottom: 32, left: 40 };
+// 幅が狭いときは終端ラベルを省いて（凡例で見分ける）、その分グラフを広げる
+const COMPACT_WIDTH = 480;
+const COMPACT_MARGIN = { ...BASE_MARGIN, right: 16, left: 34 };
 const Y_TICKS = [1, 3, 6, 9, 12];
 
 // 「YYYY-MM-DD」を「M/D」に変換
@@ -49,12 +52,14 @@ export default function RankTrendChart({ dateKeys, series }: Props) {
         const element = wrapperRef.current;
         if (!element) return;
         const observer = new ResizeObserver(([entry]) => {
-            setWidth(Math.max(280, entry.contentRect.width));
+            setWidth(Math.max(200, entry.contentRect.width));
         });
         observer.observe(element);
         return () => observer.disconnect();
     }, []);
 
+    const isCompact = width < COMPACT_WIDTH;
+    const MARGIN = isCompact ? COMPACT_MARGIN : BASE_MARGIN;
     const plotWidth = width - MARGIN.left - MARGIN.right;
     const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
     const step = dateKeys.length > 1 ? plotWidth / (dateKeys.length - 1) : 0;
@@ -63,7 +68,7 @@ export default function RankTrendChart({ dateKeys, series }: Props) {
     const y = (rank: number) => MARGIN.top + ((rank - 1) / 11) * plotHeight;
 
     // X軸ラベルは7日表示なら毎日、30日表示ならおよそ7日おき（最終日は必ず表示）
-    const labelEvery = dateKeys.length <= 7 ? 1 : width < 480 ? 10 : 7;
+    const labelEvery = dateKeys.length <= 7 ? 1 : isCompact ? 10 : 7;
     const xLabelIndexes = dateKeys
         .map((_, i) => i)
         .filter((i) => (dateKeys.length - 1 - i) % labelEvery === 0);
@@ -167,7 +172,7 @@ export default function RankTrendChart({ dateKeys, series }: Props) {
                 ))}
 
                 {/* 終端ラベル */}
-                {endLabels.map((label) => (
+                {!isCompact && endLabels.map((label) => (
                     <text
                         key={label.name}
                         x={width - MARGIN.right + 10}

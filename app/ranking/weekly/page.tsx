@@ -70,7 +70,7 @@ export default async function WeeklyRankingPage() {
 
                         <RankingPyramid rankings={rankings} />
 
-                        <h2 className={styles.sectionTitle}>🌟 今週の12星座 平均順位ランキング</h2>
+                        <h2 className={`${styles.sectionTitle} ${styles.longSectionTitle}`}>🌟 今週の12星座 平均順位ランキング</h2>
                         <RankingTable rankings={rankings} />
 
                         <h2 className={styles.sectionTitle}>📅 日別のランキング</h2>

@@ -12,7 +12,7 @@ export default function Error({ error, reset}: {
   }, [error]);
 
   return (
-    <div>
+    <div className="text-center px-3 py-5">
       <h2>エラーが発生しました。</h2>
 
       <p>

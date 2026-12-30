@@ -8,3 +8,13 @@
 .zodiacLink {
   color: inherit;
 }
+
+/* スマホ：1画面に収まるように余白を詰め、途中で折り返さないようにする */
+@media (max-width: 575.98px) {
+  .rankingTable thead th,
+  .rankingTable tbody td {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}

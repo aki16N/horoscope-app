@@ -53,8 +53,8 @@ const createStarPoints = (
 };
 
 export default function RankingPyramid({ myMarker, rankings }: Props) {
-    // 星座名を右側に並べる場合は、その分だけ横幅を広げる
-    const viewBox = rankings ? "-40 0 470 400" : "-40 0 400 400";
+    // 星座名を右側に並べる場合は、その分だけ横幅を広げる（ピラミッドが中心に来るよう、左側にも同じ幅を取る）
+    const viewBox = rankings ? "-116 0 552 400" : "-40 0 400 400";
 
     return (
         <div className={styles.rankingPyramid}>
@@ -134,8 +134,7 @@ export default function RankingPyramid({ myMarker, rankings }: Props) {
                                 textAnchor="start"
                                 dominantBaseline="middle"
                                 fill="#ffffff"
-                                fontSize="14"
-                                fontWeight="bold"
+                                className={styles.label}
                                 stroke="#000000"
                                 strokeWidth="1"
                                 paintOrder="stroke"
@@ -164,8 +163,7 @@ export default function RankingPyramid({ myMarker, rankings }: Props) {
                                 textAnchor="middle"
                                 dominantBaseline="middle"
                                 fill="#ffffff"
-                                fontSize="14"
-                                fontWeight="bold"
+                                className={styles.label}
                             >
                                 {label}
                             </text>
@@ -185,8 +183,7 @@ export default function RankingPyramid({ myMarker, rankings }: Props) {
                                 textAnchor="start"
                                 dominantBaseline="middle"
                                 fill="#ffffff"
-                                fontSize="14"
-                                fontWeight="bold"
+                                className={styles.label}
                             >
                                 {translateZodiacSign(ranking.zodiacSign)}
                             </text>

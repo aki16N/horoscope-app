@@ -54,3 +54,10 @@
   font-size: 0.75rem;
   opacity: 0.8;
 }
+
+/* スマホ：3列×4段に揃える */
+@media (max-width: 575.98px) {
+  .list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

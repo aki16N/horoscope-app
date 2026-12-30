@@ -44,3 +44,27 @@
     color: #ffffff;
     border-bottom-color: #ffd86b;
 }
+
+/* スマホ：サイト名とリンクを1行に収める */
+@media (max-width: 575.98px) {
+    .header {
+        min-height: 56px;
+    }
+
+    .brand {
+        font-size: 1.1rem;
+        letter-spacing: 0.04em;
+        margin-right: 0.5rem;
+    }
+
+    .nav {
+        gap: 0.25rem;
+    }
+
+    .navLink {
+        font-size: 0.875rem;
+        letter-spacing: 0;
+        padding: 0.5rem;
+        white-space: nowrap;
+    }
+}

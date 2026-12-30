@@ -5,13 +5,15 @@
 }
 
 .pyramid {
-  width: min(90vw, 400px);
+  width: 100%;
+  max-width: 400px;
   margin: 0 auto;
 }
 
 /* 星座名を右側に並べる場合 */
 .pyramidWide {
-  width: min(92vw, 470px);
+  width: 100%;
+  max-width: 552px;
   margin: 0 auto;
 }
 
@@ -19,4 +21,21 @@
   display: block;
   width: 100%;
   height: auto;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* スマホでは図全体が縮むので、文字が小さくなりすぎないように大きくする */
+@media (max-width: 575.98px) {
+  .label {
+    font-size: 18px;
+  }
+
+  /* 星座名を並べる図は横に広く、より縮むため */
+  .pyramidWide .label {
+    font-size: 20px;
+  }
 }

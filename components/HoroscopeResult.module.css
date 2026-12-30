@@ -93,3 +93,10 @@
   border-radius: 999px;
   padding: 2px 5px;
 }
+
+/* スマホ */
+@media (max-width: 575.98px) {
+  .resultMain {
+    padding: 2rem 1rem;
+  }
+}
