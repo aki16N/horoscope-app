@@ -37,27 +37,42 @@ export async function updateRanking(rankId: number, newZodiacSign: string): Prom
                 }
             }
         }
-        
-        // ユーザー情報の星座を更新する
-        await prisma.user.update({
-            where: {
-                id: userId,
-            },
-            data: {
-                zodiacSign: newZodiacSign,
-            }
-        })
 
-        // ランキングの更新
-        const randomScore = Math.floor(Math.random() * 12) + 1;
-        const updateRankingResult = await prisma.ranking.update({
+        // 他人の占い結果を変更できないように、本人の結果かどうかを確認する
+        const ownRanking = await prisma.ranking.findFirst({
             where: {
                 id: rankId,
+                userId,
             },
-            data: {
-                score: randomScore,
-            }
         });
+        if (!ownRanking) {
+            return {
+                success: false,
+                message: ERROR_MESSAGES.DATA_NOT_FOUND,
+            }
+        }
+
+        // ユーザーの星座の更新と、スコアの振り直しをまとめて行う
+        const randomScore = Math.floor(Math.random() * 12) + 1;
+        const [, updateRankingResult] = await prisma.$transaction([
+            prisma.user.update({
+                where: {
+                    id: userId,
+                },
+                data: {
+                    zodiacSign: newZodiacSign,
+                },
+            }),
+            prisma.ranking.update({
+                where: {
+                    id: rankId,
+                    userId,
+                },
+                data: {
+                    score: randomScore,
+                },
+            }),
+        ]);
 
         return{
             success: true,

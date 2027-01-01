@@ -51,6 +51,13 @@ export default async function RankingPage() {
 
                 <RankingNav current="today" />
 
+                {/* 下までスクロールしなくても占いに進めるように、上にもボタンを置く */}
+                <div className={styles.ctaTop}>
+                    <Link href="/" className={styles.ctaButton}>
+                        {RANKING_MESSAGES.JOIN_BUTTON}
+                    </Link>
+                </div>
+
                 <p className={styles.lead}>{RANKING_MESSAGES.ABOUT_SHORT}</p>
 
                 <div className={styles.stats}>

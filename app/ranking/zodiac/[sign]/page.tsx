@@ -125,6 +125,13 @@ export default async function ZodiacRankingPage({ params }: Props) {
 
                 <RankingNav />
 
+                {/* 下までスクロールしなくても占いに進めるように、上にもボタンを置く */}
+                <div className={styles.ctaTop}>
+                    <Link href="/" className={styles.ctaButton}>
+                        {RANKING_MESSAGES.JOIN_BUTTON}
+                    </Link>
+                </div>
+
                 {/* 今日の順位 */}
                 <div className={styles.todayRank}>
                     {todayRanking ? (

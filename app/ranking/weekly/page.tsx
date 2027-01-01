@@ -55,6 +55,13 @@ export default async function WeeklyRankingPage() {
 
                 <RankingNav current="weekly" />
 
+                {/* 下までスクロールしなくても占いに進めるように、上にもボタンを置く */}
+                <div className={styles.ctaTop}>
+                    <Link href="/" className={styles.ctaButton}>
+                        {RANKING_MESSAGES.JOIN_BUTTON}
+                    </Link>
+                </div>
+
                 {rankings.length > 0 ? (
                     <>
                         <div className={styles.stats}>

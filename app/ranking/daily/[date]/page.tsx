@@ -99,6 +99,13 @@ export default async function DailyRankingPage({ params }: Props) {
 
                 <RankingNav current={isYesterday ? "yesterday" : undefined} />
 
+                {/* 下までスクロールしなくても占いに進めるように、上にもボタンを置く */}
+                <div className={styles.ctaTop}>
+                    <Link href="/" className={styles.ctaButton}>
+                        {RANKING_MESSAGES.JOIN_BUTTON}
+                    </Link>
+                </div>
+
                 <div className={styles.stats}>
                     <span className={styles.participants}>
                         {RANKING_MESSAGES.PARTICIPANTS_DAY(participantCount)}
